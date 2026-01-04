@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>地球科学与环境保护 | 大学生科普项目</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #0a192f;
+            color: #f0f8ff;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* 背景音乐控制 */
+        .music-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(76, 175, 80, 0.3);
+        }
+        
+        .music-control:hover {
+            background: rgba(76, 175, 80, 0.2);
+            transform: scale(1.1);
+        }
+        
+        .music-control i {
+            font-size: 1.5rem;
+            color: #4CAF50;
+        }
+        
+        .music-control.paused i {
+            color: #90a4ae;
+        }
+        
+        /* 粒子背景动画 */
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        .h5-container {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            position: relative;
+            min-height: 100vh;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .screen {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+            padding: 20px 15px;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .screen.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .screen-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-bottom: 80px;
+        }
+        
+        /* 导航指示器 */
+        .nav-indicator {
+            position: fixed;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .nav-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.2);
+            margin: 10px 0;
+            transition: all 0.3s;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .nav-dot::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: transparent;
+            transition: all 0.3s;
+        }
+        
+        .nav-dot:hover::after {
+            background: rgba(76, 175, 80, 0.1);
+        }
+        
+        .nav-dot.active {
+            background-color: #4CAF50;
+            transform: scale(1.3);
+            box-shadow: 0 0 15px rgba(76, 175, 80, 0.5);
+        }
+        
+        /* 通用标题样式 */
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1.2;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        h1.animate-in {
+            animation: slideUpFadeIn 1s ease forwards;
+        }
+        
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #ffffff;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        h2.animate-in {
+            animation: slideUpFadeIn 1s ease 0.2s forwards;
+        }
+        
+        h3 {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: #C8E6C9;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        h3.animate-in {
+            animation: slideUpFadeIn 1s ease 0.4s forwards;
+        }
+        
+        p {
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            color: #e0e0e0;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        p.animate-in {
+            animation: slideUpFadeIn 1s ease 0.6s forwards;
+        }
+        
+        @keyframes slideUpFadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 10px rgba(76, 175, 80, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(76, 175, 80, 0.8); }
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            text-decoration: none;
+            text-align: center;
+            font-size: 1rem;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+            transition: all 0.3s;
+            margin-top: 10px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: slideUpFadeIn 1s ease 0.8s forwards;
+        }
+        
+        .btn:hover, .btn:active {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.4);
+        }
+        
+        /* 封面屏 */
+        #cover {
+            background: linear-gradient(rgba(10, 25, 47, 0.85), rgba(10, 25, 47, 0.9)), 
+                        url('https://images.unsplash.com/photo-1446776653964-20c1d3a81b06?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');
+            background-size: cover;
+            background-position: center;
+            text-align: center;
+        }
+        
+        .earth-icon {
+            font-size: 5rem;
+            color: #4CAF50;
+            margin-bottom: 20px;
+            animation: float 6s ease-in-out infinite, pulse 3s ease-in-out infinite;
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            color: #C8E6C9;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: slideUpFadeIn 1s ease 0.3s forwards;
+        }
+        
+        /* 对比屏 */
+        #comparison {
+            background-color: #112240;
+        }
+        
+        .comparison-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .comparison-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.5s ease;
+            opacity: 0;
+            transform: translateX(-50px);
+        }
+        
+        .comparison-card:nth-child(2) {
+            transform: translateX(50px);
+        }
+        
+        .comparison-card.animate-in {
+            animation: slideIn 1s ease forwards;
+        }
+        
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .comparison-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .comparison-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .comparison-card:hover .comparison-img {
+            transform: scale(1.05);
+        }
+        
+        .comparison-content {
+            padding: 20px;
+        }
+        
+        /* 科学解码屏 */
+        .science-screen {
+            background-color: #0a192f;
+        }
+        
+        .info-card {
+            background: rgba(17, 34, 64, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 5px solid #4CAF50;
+            transition: all 0.5s ease;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+        
+        .info-card.animate-in {
+            animation: cardUp 1s ease forwards;
+        }
+        
+        @keyframes cardUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .chart-container {
+            width: 100%;
+            height: 200px;
+            position: relative;
+            margin: 20px 0;
+        }
+        
+        .chart-bar {
+            height: 25px;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #2E7D32, #4CAF50);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            padding-left: 15px;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+            opacity: 0;
+            transform: translateX(-100%);
+            animation: slideInRight 1s ease forwards;
+        }
+        
+        .bar-1 { animation-delay: 0.2s; }
+        .bar-2 { animation-delay: 0.4s; }
+        .bar-3 { animation-delay: 0.6s; }
+        .bar-4 { animation-delay: 0.8s; }
+        
+        @keyframes slideInRight {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        /* 针对"从校园到社会"部分的专用样式 */
+        .campus-to-society-card {
+            background: rgba(17, 34, 64, 0.7);
+            border-radius: 15px;
+            padding: 25px 20px;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+        
+        .campus-to-society-card.animate-in {
+            animation: cardUp 1s ease 0.5s forwards;
+        }
+        
+        /* 添加左侧绿色竖线 */
+        .campus-to-society-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(to bottom, #4CAF50, #8BC34A);
+        }
+        
+        .campus-to-society-card h3 {
+            color: #C8E6C9;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            padding-left: 10px;
+        }
+        
+        .campus-to-society-card p {
+            color: #e0e0e0;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            padding-left: 10px;
+        }
+        
+        /* 环保方法屏 */
+        .method-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .method-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.5s ease;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        .method-card.animate-in {
+            animation: fadeInUp 1s ease forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .method-card:nth-child(1) { animation-delay: 0.1s; }
+        .method-card:nth-child(2) { animation-delay: 0.2s; }
+        .method-card:nth-child(3) { animation-delay: 0.3s; }
+        .method-card:nth-child(4) { animation-delay: 0.4s; }
+        
+        .method-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(76, 175, 80, 0.2);
+            animation: glow 2s ease-in-out infinite;
+        }
+        
+        .method-img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .method-card:hover .method-img {
+            transform: scale(1.1);
+        }
+        
+        .method-content {
+            padding: 15px;
+        }
+        
+        .method-icon {
+            font-size: 1.8rem;
+            color: #4CAF50;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .method-card:hover .method-icon {
+            transform: rotate(15deg) scale(1.2);
+        }
+        
+        /* 影响屏 */
+        .impact-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .impact-card {
+            background: rgba(17, 34, 64, 0.7);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.5s ease;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+        
+        .impact-card.animate-in {
+            animation: cardUp 1s ease forwards;
+        }
+        
+        .impact-card:nth-child(1) { animation-delay: 0.2s; }
+        .impact-card:nth-child(2) { animation-delay: 0.4s; }
+        
+        .impact-img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .impact-card:hover .impact-img {
+            transform: scale(1.05);
+        }
+        
+        .impact-content {
+            padding: 20px;
+        }
+        
+        /* 解决方案屏 */
+        .solution-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .solution-card {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border-left: 5px solid #4CAF50;
+            transition: all 0.5s ease;
+            opacity: 0;
+            transform: translateX(-50px);
+        }
+        
+        .solution-card.animate-in {
+            animation: slideInRight 1s ease forwards;
+        }
+        
+        .solution-card:nth-child(1) { animation-delay: 0.1s; }
+        .solution-card:nth-child(2) { animation-delay: 0.2s; }
+        .solution-card:nth-child(3) { animation-delay: 0.3s; }
+        
+        .solution-card:hover {
+            transform: translateX(10px);
+            background: rgba(76, 175, 80, 0.1);
+        }
+        
+        .solution-icon {
+            font-size: 2.5rem;
+            color: #4CAF50;
+            margin-right: 20px;
+            min-width: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .solution-card:hover .solution-icon {
+            transform: rotate(360deg);
+            color: #8BC34A;
+        }
+        
+        /* 行动指南屏 */
+        .action-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .action-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(76, 175, 80, 0.2);
+            transition: all 0.5s ease;
+            opacity: 0;
+            transform: scale(0.8);
+        }
+        
+        .action-card.animate-in {
+            animation: popIn 0.8s ease forwards;
+        }
+        
+        @keyframes popIn {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .action-card:nth-child(1) { animation-delay: 0.1s; }
+        .action-card:nth-child(2) { animation-delay: 0.2s; }
+        .action-card:nth-child(3) { animation-delay: 0.3s; }
+        .action-card:nth-child(4) { animation-delay: 0.4s; }
+        
+        .action-card:hover {
+            transform: scale(1.05);
+            border-color: rgba(76, 175, 80, 0.5);
+            box-shadow: 0 10px 25px rgba(76, 175, 80, 0.2);
+        }
+        
+        .action-icon {
+            font-size: 2rem;
+            color: #4CAF50;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .action-card:hover .action-icon {
+            transform: translateY(-5px);
+            color: #8BC34A;
+        }
+        
+        /* 结尾屏 */
+        #ending {
+            background: linear-gradient(rgba(10, 25, 47, 0.9), rgba(10, 25, 47, 0.8)), 
+                        url('https://images.unsplash.com/photo-1446776877081-d282a0fcdb9c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');
+            background-size: cover;
+            background-position: center;
+            text-align: center;
+        }
+        
+        .ending-message {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            color: #e0e0e0;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        .ending-message.animate-in {
+            animation: slideUpFadeIn 1s ease forwards;
+        }
+        
+        .ending-message:nth-child(1) { animation-delay: 0.2s; }
+        .ending-message:nth-child(2) { animation-delay: 0.4s; }
+        
+        /* 页脚 */
+        footer {
+            text-align: center;
+            padding: 20px 15px;
+            color: #90a4ae;
+            font-size: 0.8rem;
+            background-color: #0a192f;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* 滚动进度条 */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            width: 0%;
+            z-index: 101;
+            transition: width 0.3s;
+        }
+        
+        /* 加载动画 */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a192f;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s;
+        }
+        
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(76, 175, 80, 0.3);
+            border-top: 4px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 移动端优化 */
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            h2 {
+                font-size: 1.5rem;
+            }
+            
+            .method-grid, .action-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .earth-icon {
+                font-size: 4rem;
+            }
+            
+            /* 针对小屏幕优化"从校园到社会"卡片 */
+            .campus-to-society-card {
+                padding: 20px 15px;
+            }
+            
+            .campus-to-society-card h3 {
+                font-size: 1.3rem;
+            }
+            
+            .campus-to-society-card p {
+                font-size: 1rem;
+                line-height: 1.6;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景音乐 -->
+    <audio id="background-music" loop>
+        <source src="https://assets.mixkit.co/music/preview/mixkit-tech-house-vibes-130.mp3" type="audio/mpeg">
+    </audio>
+    
+    <!-- 音乐控制 -->
+    <div class="music-control" id="music-control">
+        <i class="fas fa-music"></i>
+    </div>
+    
+    <!-- 加载屏幕 -->
+    <div class="loading-screen" id="loading-screen">
+        <div class="loading-spinner"></div>
+        <p>加载中，请稍候...</p>
+    </div>
+    
+    <!-- 粒子背景 -->
+    <div id="particles-js"></div>
+    
+    <div class="progress-bar"></div>
+    
+    <div class="nav-indicator">
+        <div class="nav-dot active" data-target="cover"></div>
+        <div class="nav-dot" data-target="comparison"></div>
+        <div class="nav-dot" data-target="climate-science"></div>
+        <div class="nav-dot" data-target="ocean-science"></div>
+        <div class="nav-dot" data-target="human-impact"></div>
+        <div class="nav-dot" data-target="solutions"></div>
+        <div class="nav-dot" data-target="methods"></div>
+        <div class="nav-dot" data-target="action-guide"></div>
+        <div class="nav-dot" data-target="ending"></div>
+    </div>
+    
+    <div class="h5-container">
+        <!-- 第1屏：封面 -->
+        <section id="cover" class="screen active">
+            <div class="screen-content">
+                <div class="earth-icon">
+                    <i class="fas fa-globe-americas"></i>
+                </div>
+                <h1 class="animate-in">地球科学与环境保护</h1>
+                <p class="subtitle">大学生科普项目</p>
+                <p class="animate-in">了解地球科学原理，掌握环保方法，为可持续发展贡献力量</p>
+                <a href="#comparison" class="btn">开始探索 <i class="fas fa-arrow-down"></i></a>
+            </div>
+        </section>
+        
+        <!-- 第2屏：对比 -->
+        <section id="comparison" class="screen">
+            <div class="screen-content">
+                <h2 class="animate-in">地球的变迁：过去与现在</h2>
+                <p class="animate-in">在短短几十年间，我们的地球经历了显著变化。通过对比，了解人类活动对环境的影响。</p>
+                
+                <div class="comparison-container">
+                    <div class="comparison-card">
+                        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                             alt="健康冰川" class="comparison-img">
+                        <div class="comparison-content">
+                            <h3 class="animate-in">曾经的生机</h3>
+                            <p class="animate-in">20世纪中叶，全球冰川覆盖面积比现在大30%。这些冰川是重要的淡水储备，调节全球气候。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-card">
+                        <img src="https://images.unsplash.com/photo-1615876237965-719e7f43e6cc?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                             alt="消融的冰川" class="comparison-img">
+                        <div class="comparison-content">
+                            <h3 class="animate-in">今日的挑战</h3>
+                            <p class="animate-in">由于全球变暖，全球冰川正以惊人速度消融。冰川消融导致海平面上升和极端天气事件增加。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 第3屏：气候科学 -->
+        <section id="climate-science" class="screen science-screen">
+            <div class="screen-content">
+                <h2 class="animate-in">科学解码：气候变暖</h2>
+                <p class="animate-in">了解温室效应原理，认识人类活动对全球气候的影响。</p>
+                
+                <div class="info-card animate-in">
+                    <h3>温室效应原理</h3>
+                    <p>太阳短波辐射穿过大气层到达地球表面，地表吸收后以长波红外辐射形式向外辐射。温室气体(如CO₂)吸收部分红外辐射并将其重新辐射回地球，使地表温度升高。</p>
+                </div>
+                
+                <div class="info-card animate-in">
+                    <h3>全球CO₂浓度变化 (ppm)</h3>
+                    <div class="chart-container">
+                        <div class="chart-bar bar-1">1958年: 315 ppm</div>
+                        <div class="chart-bar bar-2">1988年: 350 ppm</div>
+                        <div class="chart-bar bar-3">2008年: 385 ppm</div>
+                        <div class="chart-bar bar-4">2023年: 420 ppm</div>
+                    </div>
+                    <p style="font-size: 0.9rem; color: #90a4ae;">数据来源：NOAA & 斯克里普斯海洋研究所</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 第4屏：海洋科学 -->
+        <section id="ocean-science" class="screen science-screen">
+            <div class="screen-content">
+                <h2 class="animate-in">海洋酸化与塑料污染</h2>
+                <p class="animate-in">海洋吸收约30%人类排放的CO₂，导致海水酸化。同时，塑料污染严重威胁海洋生态系统。</p>
+                
+                <div class="impact-container">
+                    <div class="impact-card">
+                        <img src="https://images.unsplash.com/photo-1559827260-dc66d52bef19?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                             alt="海洋污染" class="impact-img">
+                        <div class="impact-content">
+                            <h3 class="animate-in">海洋酸化</h3>
+                            <p class="animate-in">海水酸化影响珊瑚、贝类等钙化生物的外壳形成。过去30年，全球珊瑚礁面积减少约50%。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="impact-card">
+                        <img src="https://images.unsplash.com/photo-1562077982-76d5f7a2b3b5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                             alt="塑料污染" class="impact-img">
+                        <div class="impact-content">
+                            <h3 class="animate-in">塑料污染</h3>
+                            <p class="animate-in">每年有800万吨塑料进入海洋，威胁海洋生物。塑料分解为微塑料，进入食物链，影响人类健康。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 第5屏：人类影响 -->
+        <section id="human-impact" class="screen">
+            <div class="screen-content">
+                <h2 class="animate-in">人类活动对环境的影响</h2>
+                <p class="animate-in">环境变化正以各种形式影响我们的生活、健康和经济。</p>
+                
+                <div class="method-grid">
+                    <div class="method-card">
+                        <img src="https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                             alt="极端天气" class="method-img">
+                        <div class="method-content">
+                            <div class="method-icon">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                            <h3 class="animate-in">极端天气</h3>
+                            <p class="animate-in">热浪、洪水、干旱频率和强度增加。过去50年，与天气相关的灾害数量增加了5倍。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="method-card">
+                        <img src="https://images.unsplash.com/photo-1589652717521-10c0d092dea9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                             alt="空气污染" class="method-img">
+                        <div class="method-content">
+                            <div class="method-icon">
+                                <i class="fas fa-smog"></i>
+                            </div>
+                            <h3 class="animate-in">空气污染</h3>
+                            <p class="animate-in">全球91%的人口生活在空气质量不达标的地区。空气污染每年导致约700万人过早死亡。</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="info-card animate-in" style="margin-top: 20px;">
+                    <h3>大学生的责任</h3>
+                    <p>作为未来社会的中坚力量，大学生应当了解环境问题，掌握科学知识，采取实际行动，推动可持续发展。</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 第6屏：解决方案 -->
+        <section id="solutions" class="screen science-screen">
+            <div class="screen-content">
+                <h2 class="animate-in">科技与解决方案</h2>
+                <p class="animate-in">面对环境挑战，科技和集体行动为我们提供了希望。</p>
+                
+                <div class="solution-container">
+                    <div class="solution-card">
+                        <div class="solution-icon">
+                            <i class="fas fa-solar-panel"></i>
+                        </div>
+                        <div>
+                            <h3 class="animate-in">可再生能源</h3>
+                            <p class="animate-in">太阳能和风能成本大幅下降，成为许多地区最便宜的电力来源。到2030年，可再生能源预计将提供全球近40%的电力。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="solution-card">
+                        <div class="solution-icon">
+                            <i class="fas fa-tree"></i>
+                        </div>
+                        <div>
+                            <h3 class="animate-in">生态恢复</h3>
+                            <p class="animate-in">全球保护地网络覆盖陆地面积的15%和海洋面积的7.5%。大规模植树和森林恢复项目正在进行中。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="solution-card">
+                        <div class="solution-icon">
+                            <i class="fas fa-recycle"></i>
+                        </div>
+                        <div>
+                            <h3 class="animate-in">循环经济</h3>
+                            <p class="animate-in">从"获取-制造-丢弃"转向循环经济，通过设计减少浪费和污染，保持产品和材料的使用。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 第7屏：环保方法 -->
+        <section id="methods" class="screen">
+            <div class="screen-content">
+                <h2 class="animate-in">大学生环保方法指南</h2>
+                <p class="animate-in">基于地球科学原理，大学生可以采取这些具体的环保行动。</p>
+                
+                <div class="method-grid">
+                    <div class="method-card">
+                        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                             alt="可持续购物" class="method-img">
+                        <div class="method-content">
+                            <div class="method-icon">
+                                <i class="fas fa-shopping-bag"></i>
+                            </div>
+                            <h3 class="animate-in">可持续消费</h3>
+                            <p class="animate-in">选择本地、季节性和可持续来源的产品，减少包装浪费，携带可重复使用的购物袋。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="method-card">
+                        <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                             alt="节约能源" class="method-img">
+                        <div class="method-content">
+                            <div class="method-icon">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                            <h3 class="animate-in">节能用电</h3>
+                            <p class="animate-in">使用节能电器，离开房间时关灯，合理使用空调和暖气，选择绿色能源供应商。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="method-card">
+                        <img src="https://images.unsplash.com/photo-1562077982-76d5f7a2b3b5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                             alt="减少塑料" class="method-img">
+                        <div class="method-content">
+                            <div class="method-icon">
+                                <i class="fas fa-ban"></i>
+                            </div>
+                            <h3 class="animate-in">减少塑料</h3>
+                            <p class="animate-in">使用可重复使用的水瓶、餐具和吸管，避免使用一次性塑料制品，选择无包装产品。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="method-card">
+                        <img src="https://images.unsplash.com/photo-1532094349884-543bc11b234d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                             alt="绿色出行" class="method-img">
+                        <div class="method-content">
+                            <div class="method-icon">
+                                <i class="fas fa-bicycle"></i>
+                            </div>
+                            <h3 class="animate-in">绿色出行</h3>
+                            <p class="animate-in">优先步行、骑行、公共交通，减少航空旅行，合理规划路线减少不必要的出行。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 第8屏：行动指南 -->
+        <section id="action-guide" class="screen science-screen">
+            <div class="screen-content">
+                <h2 class="animate-in">校园环保行动指南</h2>
+                <p class="animate-in">大学生可以在校园内实施的环保行动，从身边小事做起。</p>
+                
+                <div class="action-container">
+                    <div class="action-card">
+                        <div class="action-icon">
+                            <i class="fas fa-seedling"></i>
+                        </div>
+                        <h3 class="animate-in">创建绿色社团</h3>
+                        <p class="animate-in">组织环保社团，开展校园环保活动，如植树、清洁、环保讲座等。</p>
+                    </div>
+                    
+                    <div class="action-card">
+                        <div class="action-icon">
+                            <i class="fas fa-recycle"></i>
+                        </div>
+                        <h3 class="animate-in">推广垃圾分类</h3>
+                        <p class="animate-in">在校园推广垃圾分类，设置分类垃圾桶，提高回收率。</p>
+                    </div>
+                    
+                    <div class="action-card">
+                        <div class="action-icon">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                        <h3 class="animate-in">节能倡导</h3>
+                        <p class="animate-in">倡导教室、宿舍节能，开展"关灯一小时"等活动，提高节能意识。</p>
+                    </div>
+                    
+                    <div class="action-card">
+                        <div class="action-icon">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <h3 class="animate-in">环保课程</h3>
+                        <p class="animate-in">开设或选修环境科学课程，组织环保主题研讨会和讲座。</p>
+                    </div>
+                </div>
+                
+                <!-- 修改：使用新的卡片样式，调整文字排列 -->
+                <div class="campus-to-society-card animate-in">
+                    <h3>从校园到社会</h3>
+                    <p>校园环保行动不仅改善校园环境，还能培养环保习惯，为未来参与社会环保工作打下基础。</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 第9屏：结尾 -->
+        <section id="ending" class="screen">
+            <div class="screen-content">
+                <h2 class="animate-in">共同守护蓝色星球</h2>
+                <p class="ending-message animate-in">
+                    地球科学告诉我们，这个星球是一个复杂而精密的系统，每个部分都相互关联。我们的选择和行为会产生连锁反应，影响气候、海洋、生物多样性和人类福祉。
+                </p>
+                <p class="ending-message animate-in">
+                    作为大学生，我们不仅是学习者，更是行动者。从了解地球科学开始，到采取具体环保行动，每个人都可以为地球的未来贡献力量。
+                </p>
+                
+                <a href="#cover" class="btn">重新开始 <i class="fas fa-redo"></i></a>
+            </div>
+        </section>
+        
+        <footer>
+            <p>地球科学与环境保护大学生科普项目 | 数据来源：IPCC、NASA、WWF等机构 | 仅供教育用途</p>
+            <p>© 2023 地球科学环保指南 | 设计：基于地球科学原理的环保宣传</p>
+        </footer>
+    </div>
+
+    <!-- 引入粒子动画库 -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    
+    <script>
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 隐藏加载屏幕
+            setTimeout(function() {
+                document.getElementById('loading-screen').style.opacity = '0';
+                setTimeout(function() {
+                    document.getElementById('loading-screen').style.display = 'none';
+                }, 500);
+            }, 1500);
+            
+            // 初始化粒子背景
+            particlesJS('particles-js', {
+                particles: {
+                    number: {
+                        value: 80,
+                        density: {
+                            enable: true,
+                            value_area: 800
+                        }
+                    },
+                    color: {
+                        value: "#4CAF50"
+                    },
+                    shape: {
+                        type: "circle"
+                    },
+                    opacity: {
+                        value: 0.5,
+                        random: true
+                    },
+                    size: {
+                        value: 3,
+                        random: true
+                    },
+                    line_linked: {
+                        enable: true,
+                        distance: 150,
+                        color: "#4CAF50",
+                        opacity: 0.2,
+                        width: 1
+                    },
+                    move: {
+                        enable: true,
+                        speed: 1,
+                        direction: "none",
+                        random: true,
+                        straight: false,
+                        out_mode: "out",
+                        bounce: false
+                    }
+                },
+                interactivity: {
+                    detect_on: "canvas",
+                    events: {
+                        onhover: {
+                            enable: true,
+                            mode: "grab"
+                        },
+                        onclick: {
+                            enable: true,
+                            mode: "push"
+                        }
+                    }
+                },
+                retina_detect: true
+            });
+            
+            // 背景音乐控制
+            const musicControl = document.getElementById('music-control');
+            const backgroundMusic = document.getElementById('background-music');
+            
+            // 设置音乐音量
+            backgroundMusic.volume = 0.3;
+            
+            // 音乐控制点击事件
+            musicControl.addEventListener('click', function() {
+                if (backgroundMusic.paused) {
+                    backgroundMusic.play();
+                    musicControl.classList.remove('paused');
+                } else {
+                    backgroundMusic.pause();
+                    musicControl.classList.add('paused');
+                }
+            });
+            
+            // 点击页面任意位置开始播放音乐（解决浏览器自动播放限制）
+            document.addEventListener('click', function() {
+                if (backgroundMusic.paused) {
+                    backgroundMusic.play().then(() => {
+                        musicControl.classList.remove('paused');
+                    }).catch(error => {
+                        console.log('音乐播放需要用户交互');
+                    });
+                }
+            }, { once: true });
+            
+            // 导航点点击事件
+            const dots = document.querySelectorAll('.nav-dot');
+            const screens = document.querySelectorAll('.screen');
+            
+            dots.forEach(dot => {
+                dot.addEventListener('click', function() {
+                    const targetId = this.getAttribute('data-target');
+                    const targetScreen = document.getElementById(targetId);
+                    
+                    window.scrollTo({
+                        top: targetScreen.offsetTop,
+                        behavior: 'smooth'
+                    });
+                });
+            });
+            
+            // 滚动时更新导航点和进度条，以及触发动画
+            window.addEventListener('scroll', function() {
+                const scrollPosition = window.scrollY;
+                const windowHeight = window.innerHeight;
+                const documentHeight = document.documentElement.scrollHeight;
+                
+                // 更新进度条
+                const progress = (scrollPosition / (documentHeight - windowHeight)) * 100;
+                document.querySelector('.progress-bar').style.width = `${progress}%`;
+                
+                // 更新活动导航点
+                let currentScreenId = '';
+                screens.forEach(screen => {
+                    const screenTop = screen.offsetTop;
+                    const screenHeight = screen.offsetHeight;
+                    
+                    if (scrollPosition >= screenTop - windowHeight/2 && 
+                        scrollPosition < screenTop + screenHeight - windowHeight/2) {
+                        currentScreenId = screen.id;
+                        // 激活当前屏幕
+                        screen.classList.add('active');
+                        
+                        // 触发当前屏幕内的动画
+                        const elementsToAnimate = screen.querySelectorAll('h1, h2, h3, p, .btn, .comparison-card, .info-card, .method-card, .impact-card, .solution-card, .action-card, .campus-to-society-card');
+                        elementsToAnimate.forEach(element => {
+                            element.classList.add('animate-in');
+                        });
+                    }
+                });
+                
+                dots.forEach(dot => {
+                    dot.classList.remove('active');
+                    if (dot.getAttribute('data-target') === currentScreenId) {
+                        dot.classList.add('active');
+                    }
+                });
+                
+                // 如果没有当前屏幕，默认第一个
+                if (!currentScreenId && dots.length > 0) {
+                    dots[0].classList.add('active');
+                }
+            });
+            
+            // 按钮点击事件
+            document.querySelectorAll('.btn').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    if (this.getAttribute('href') && this.getAttribute('href').startsWith('#')) {
+                        e.preventDefault();
+                        const targetId = this.getAttribute('href');
+                        const targetScreen = document.querySelector(targetId);
+                        
+                        window.scrollTo({
+                            top: targetScreen.offsetTop,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+            
+            // 触摸滑动支持
+            let startY = 0;
+            let endY = 0;
+            let isScrolling = false;
+            
+            document.addEventListener('touchstart', function(e) {
+                startY = e.touches[0].clientY;
+                isScrolling = false;
+            });
+            
+            document.addEventListener('touchmove', function(e) {
+                if (!isScrolling) {
+                    isScrolling = true;
+                }
+            });
+            
+            document.addEventListener('touchend', function(e) {
+                if (!isScrolling) return;
+                
+                endY = e.changedTouches[0].clientY;
+                const diff = startY - endY;
+                
+                // 如果滑动距离足够大
+                if (Math.abs(diff) > 50) {
+                    const currentScreen = getCurrentScreen();
+                    const screensArray = Array.from(screens);
+                    const currentIndex = screensArray.indexOf(currentScreen);
+                    
+                    if (diff > 0 && currentIndex < screensArray.length - 1) {
+                        // 向下滑动，去下一屏
+                        screensArray[currentIndex + 1].scrollIntoView({ behavior: 'smooth' });
+                    } else if (diff < 0 && currentIndex > 0) {
+                        // 向上滑动，去上一屏
+                        screensArray[currentIndex - 1].scrollIntoView({ behavior: 'smooth' });
+                    }
+                }
+            });
+            
+            function getCurrentScreen() {
+                const scrollPosition = window.scrollY;
+                const windowHeight = window.innerHeight;
+                
+                for (let screen of screens) {
+                    const screenTop = screen.offsetTop;
+                    const screenHeight = screen.offsetHeight;
+                    
+                    if (scrollPosition >= screenTop - windowHeight/2 && 
+                        scrollPosition < screenTop + screenHeight - windowHeight/2) {
+                        return screen;
+                    }
+                }
+                return screens[0];
+            }
+            
+            // 触发初始滚动事件以设置正确的导航点
+            setTimeout(() => {
+                window.dispatchEvent(new Event('scroll'));
+            }, 100);
+        });
+    </script>
+</body>
+</html>
